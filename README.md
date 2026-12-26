@@ -94,6 +94,7 @@ All responses are JSON with CORS headers. Errors use `{"error": {"code", "messag
 | GET | `/api/inspect?id=` | Live check of one numeric ID. Valid profiles are stored. `502` when the result is retry |
 | POST | `/api/scan-500` | Queue 500 IDs and immediately check 40. `409` if a scan is running, `429` during cooldown |
 | GET | `/api/players?page=&limit=&sort=newest\|name\|id` | Browse indexed players |
+| GET | `/api/export?format=csv` | Download up to 10,000 indexed player records as CSV |
 | GET | `/api/players/recent?limit=` | Most recently discovered players |
 | GET | `/api/scans?limit=` | Recent scan runs with results |
 | GET | `/api/player/{id}` | Full indexed record. `404 not_indexed` if unknown |
