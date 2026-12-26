@@ -18,6 +18,9 @@ const MAX_HTML_BYTES = 512 * 1024;
 // Inspect one ID with a bounded number of in-request attempts for transient failures.
 export async function inspectPlayer(env, id) {
   const cfg = config(env);
+  // Social hint first (only when SOCIAL_API_BASE is configured). It never decides
+  // the status on its own; the profile HTML is the authority, and disagreement is RETRY.
+  const hint = cfg.socialApiBase ? await fetchSocialHint(cfg, id) : null;
   let outcome = null;
   for (let attempt = 1; attempt <= cfg.inRequestAttempts; attempt++) {
     outcome = await fetchProfile(cfg, id);
@@ -27,7 +30,36 @@ export async function inspectPlayer(env, id) {
     }
     break;
   }
-  return classify(id, outcome);
+  return classify(id, outcome, hint);
+}
+
+// POST {socialApiBase}/social/get-player-profile with {"playerUrlId": "<id>"}.
+// Returns { username } only when the response is a JSON object whose `username`
+// is a valid name and whose `urlId`/`id` (if present) equals this ID. Any error,
+// timeout, or unexpected shape returns null: it is never treated as a failure.
+export async function fetchSocialHint(cfg, id) {
+  try {
+    const res = await fetch(`${cfg.socialApiBase}/social/get-player-profile`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json', 'user-agent': USER_AGENT },
+      body: JSON.stringify({ playerUrlId: String(id) }),
+      redirect: 'manual',
+      signal: AbortSignal.timeout(cfg.requestTimeoutMs),
+    });
+    if (res.status !== 200) {
+      await res.body?.cancel();
+      return null;
+    }
+    const data = await res.json().catch(() => null);
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+    const claimedId = data.urlId ?? data.id;
+    if (claimedId !== undefined && String(claimedId) !== String(id)) return null;
+    if (typeof data.username !== 'string') return null;
+    const username = usernameFromSegment(data.username);
+    return username ? { username } : null;
+  } catch {
+    return null;
+  }
 }
 
 async function fetchProfile(cfg, id) {
@@ -67,9 +99,12 @@ function parseRetryAfter(value) {
   return Number.isNaN(date) ? undefined : Math.max(0, Math.min(date - Date.now(), 30_000));
 }
 
-function classify(id, outcome) {
+function classify(id, outcome, hint = null) {
   const base = { id, checkedAt: nowIso() };
   if (outcome.kind === 'missing') {
+    if (hint) {
+      return { ...base, status: 'retry', httpStatus: outcome.status, error: 'social hint and profile page disagree (page reports missing)' };
+    }
     return { ...base, status: 'invalid', httpStatus: outcome.status };
   }
   if (outcome.kind === 'transient') {
@@ -83,6 +118,9 @@ function classify(id, outcome) {
   }
 
   const parsed = parseProfileHtml(outcome.html, id, outcome.finalUrl);
+  if (parsed.username && hint && hint.username !== parsed.username) {
+    return { ...base, status: 'retry', httpStatus: 200, error: 'social hint and profile page disagree on username' };
+  }
   if (parsed.username) {
     return {
       ...base,
@@ -97,6 +135,9 @@ function classify(id, outcome) {
     };
   }
   if (NOT_FOUND_RE.test(outcome.html)) {
+    if (hint) {
+      return { ...base, status: 'retry', httpStatus: 200, error: 'social hint and profile page disagree (page reports not found)' };
+    }
     return { ...base, status: 'invalid', httpStatus: 200, note: 'explicit not-found page' };
   }
   return {

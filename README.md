@@ -46,6 +46,13 @@ Each ID is classified after inspecting `https://bloxd.io/player/{id}`:
 
 A generic 200 response is never treated as proof that a player exists, and a failed request is never recorded as invalid.
 
+**Social hint (optional).** The Bloxd web client loads profiles with `POST {social}/social/get-player-profile` and a JSON body `{"playerUrlId": "<id>"}`. When `SOCIAL_API_BASE` is set, the scanner sends that request first and uses only a `username` field that matches the requested ID as a hint. The profile page remains the authority:
+- If the hint and the page agree, the result is classified as above.
+- If the hint and the page disagree (wrong name, or the page says missing while the hint names a player), the result is **retry**, never invalid.
+- Any social error, timeout, or unexpected response is ignored and the page decides alone.
+
+`SOCIAL_API_BASE` is empty by default, so the social path is off. The host that serves that endpoint has not been verified from this environment, so no value is set. Set it only after confirming the endpoint and response shape live.
+
 Scheduled scans (every 30 minutes) take the next 40 new IDs plus up to 10 due retries.
 The manual **Scan 500 new IDs** button queues 500 IDs (capped by `MAX_PENDING`),
 checks the next 40 immediately, and enforces a cooldown (`MANUAL_COOLDOWN_SEC`).
@@ -132,6 +139,7 @@ Non-secret values are in `wrangler.toml` under `[vars]`:
 | `MANUAL_COOLDOWN_SEC` | `20` | Minimum time between manual scans |
 | `INSPECT_PER_MINUTE` | `30` | Global budget for live inspections |
 | `BLOXD_BASE_URL` | `https://bloxd.io` | Upstream origin (overridden in tests) |
+| `SOCIAL_API_BASE` | empty (disabled) | Social API origin for the optional username hint. Not set until verified live |
 | `GITHUB_REPO` / `GITHUB_BRANCH` / `GITHUB_INDEX_PATH` | this repo / `main` / `username.json` | Index publishing target |
 | `ALLOWED_ORIGIN` | `*` | CORS origin for the API |
 
@@ -187,10 +195,11 @@ The mock is for testing only. It is not a copy of Bloxd.
 
 | Area | Status |
 |---|---|
-| Worker API, D1 schema, scanner state, retry queue, lock, cooldown, cron handler | Verified by `npm test` (69 checks) against local D1 |
+| Worker API, D1 schema, scanner state, retry queue, lock, cooldown, cron handler | Verified by `npm test` (69 end-to-end checks plus social-hint unit checks) against local D1 |
 | GitHub merge and commit logic | Verified against a mock Contents API, including conflict handling and token secrecy |
 | Website pages, navigation, search, suggestions, player pages, scanner, statistics | Verified at the DOM level against the live local Worker |
 | Mobile layout on iPhone Safari | Reviewed in CSS; **not visually verified** in a real browser in this environment |
+| Social hint path (`POST /social/get-player-profile`) | Unit-tested (`test/social-hint.mjs`) and exercised end-to-end against the mock. **Not verified against the live Bloxd social API**; the response shape is not confirmed, so only a `username` field is used |
 | Bloxd profile page parsing | **Not verified against the live bloxd.io site.** The parser is tested only against the mock. Confirm the first real scan's results on the Scanner page |
 | Production deployment | Requires the Cloudflare setup above. Not yet deployed from this environment |
 

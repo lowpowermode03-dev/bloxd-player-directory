@@ -35,6 +35,9 @@ export function config(env) {
     lockTtlMs: num(env.LOCK_TTL_SEC, 180) * 1000,
     inspectPerMinute: num(env.INSPECT_PER_MINUTE, 30),
     upstreamBase: String(env.BLOXD_BASE_URL || 'https://bloxd.io').replace(/\/+$/, ''),
+    // Social API base (the host that serves /social/get-player-profile). Empty = disabled.
+    // Not guessed: set only to a host that has been verified live.
+    socialApiBase: String(env.SOCIAL_API_BASE || '').replace(/\/+$/, ''),
     githubApiBase: String(env.GITHUB_API_BASE || 'https://api.github.com').replace(/\/+$/, ''),
     githubRepo: env.GITHUB_REPO || 'lowpowermode03-dev/bloxd-player-directory',
     githubBranch: env.GITHUB_BRANCH || 'main',
