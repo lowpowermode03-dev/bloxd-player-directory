@@ -1,5 +1,141 @@
 {
   "version": 1,
-  "updated_at": null,
-  "players": []
+  "updated_at": "2026-12-26T01:30:43.199Z",
+  "players": [
+    {
+      "username": "369",
+      "id": "369",
+      "profile_url": "https://bloxd.io/player/369/369",
+      "description": null,
+      "avatar": null,
+      "fields": {},
+      "updated_at": "2026-12-26T01:30:43.199Z"
+    },
+    {
+      "username": "Bloxd.io",
+      "id": "367",
+      "profile_url": "https://bloxd.io/player/367/Bloxd.io",
+      "description": null,
+      "avatar": null,
+      "fields": {},
+      "updated_at": "2026-12-26T01:30:43.199Z"
+    },
+    {
+      "username": "Bloxd.io",
+      "id": "368",
+      "profile_url": "https://bloxd.io/player/368/Bloxd.io",
+      "description": null,
+      "avatar": null,
+      "fields": {},
+      "updated_at": "2026-12-26T01:30:43.199Z"
+    },
+    {
+      "username": "Bloxd.io",
+      "id": "370",
+      "profile_url": "https://bloxd.io/player/370/Bloxd.io",
+      "description": null,
+      "avatar": null,
+      "fields": {},
+      "updated_at": "2026-12-26T01:30:43.199Z"
+    },
+    {
+      "username": "Bloxd.io",
+      "id": "371",
+      "profile_url": "https://bloxd.io/player/371/Bloxd.io",
+      "description": null,
+      "avatar": null,
+      "fields": {},
+      "updated_at": "2026-12-26T01:30:43.199Z"
+    },
+    {
+      "username": "Bloxd.io",
+      "id": "372",
+      "profile_url": "https://bloxd.io/player/372/Bloxd.io",
+      "description": null,
+      "avatar": null,
+      "fields": {},
+      "updated_at": "2026-12-26T01:30:43.199Z"
+    },
+    {
+      "username": "Bloxd.io",
+      "id": "373",
+      "profile_url": "https://bloxd.io/player/373/Bloxd.io",
+      "description": null,
+      "avatar": null,
+      "fields": {},
+      "updated_at": "2026-12-26T01:30:43.199Z"
+    },
+    {
+      "username": "Bloxd.io",
+      "id": "374",
+      "profile_url": "https://bloxd.io/player/374/Bloxd.io",
+      "description": null,
+      "avatar": null,
+      "fields": {},
+      "updated_at": "2026-12-26T01:30:43.199Z"
+    },
+    {
+      "username": "Bloxd.io",
+      "id": "375",
+      "profile_url": "https://bloxd.io/player/375/Bloxd.io",
+      "description": null,
+      "avatar": null,
+      "fields": {},
+      "updated_at": "2026-12-26T01:30:43.199Z"
+    },
+    {
+      "username": "Bloxd.io",
+      "id": "376",
+      "profile_url": "https://bloxd.io/player/376/Bloxd.io",
+      "description": null,
+      "avatar": null,
+      "fields": {},
+      "updated_at": "2026-12-26T01:30:43.199Z"
+    },
+    {
+      "username": "Bloxd.io",
+      "id": "377",
+      "profile_url": "https://bloxd.io/player/377/Bloxd.io",
+      "description": null,
+      "avatar": null,
+      "fields": {},
+      "updated_at": "2026-12-26T01:30:43.199Z"
+    },
+    {
+      "username": "Bloxd.io",
+      "id": "378",
+      "profile_url": "https://bloxd.io/player/378/Bloxd.io",
+      "description": null,
+      "avatar": null,
+      "fields": {},
+      "updated_at": "2026-12-26T01:30:43.199Z"
+    },
+    {
+      "username": "Bloxd.io",
+      "id": "379",
+      "profile_url": "https://bloxd.io/player/379/Bloxd.io",
+      "description": null,
+      "avatar": null,
+      "fields": {},
+      "updated_at": "2026-12-26T01:30:43.199Z"
+    },
+    {
+      "username": "Bloxd.io",
+      "id": "380",
+      "profile_url": "https://bloxd.io/player/380/Bloxd.io",
+      "description": null,
+      "avatar": null,
+      "fields": {},
+      "updated_at": "2026-12-26T01:30:43.199Z"
+    },
+    {
+      "username": "Bloxd.io",
+      "id": "381",
+      "profile_url": "https://bloxd.io/player/381/Bloxd.io",
+      "description": null,
+      "avatar": null,
+      "fields": {},
+      "updated_at": "2026-12-26T01:30:43.199Z"
+    }
+  ]
 }
