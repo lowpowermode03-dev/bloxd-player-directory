@@ -1,0 +1,2 @@
+/player/:id/:username  /player.html?id=:id  200
+/player/:id            /player.html?id=:id  200

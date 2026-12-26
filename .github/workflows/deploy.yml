@@ -1,0 +1,58 @@
+name: Deploy
+
+# Deploys on every push to main, or on demand.
+# Required repository secrets (Settings > Secrets and variables > Actions):
+#   CLOUDFLARE_API_TOKEN   API token with Workers Scripts, D1, and Pages edit permissions
+#   CLOUDFLARE_ACCOUNT_ID  Cloudflare account id
+#   D1_DATABASE_ID         id of the D1 database named bloxd-player-directory
+#   WORKER_GITHUB_TOKEN    fine-grained GitHub token with Contents read/write on this repo
+#                          (stored in the Worker as the GITHUB_TOKEN secret)
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: End-to-end tests (local D1, mock upstream and GitHub)
+        run: npm test
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Insert D1 database id
+        run: sed -i "s/REPLACE_WITH_D1_DATABASE_ID/${{ secrets.D1_DATABASE_ID }}/" wrangler.toml
+      - name: Apply D1 migrations (preserves existing data)
+        run: npx wrangler d1 migrations apply DB --remote
+      - name: Deploy Worker (API + cron */30 * * * *)
+        run: npx wrangler deploy
+      - name: Set Worker GitHub secret
+        if: ${{ secrets.WORKER_GITHUB_TOKEN != '' }}
+        run: printf '%s' "${{ secrets.WORKER_GITHUB_TOKEN }}" | npx wrangler secret put GITHUB_TOKEN
+      - name: Deploy website to Cloudflare Pages
+        run: npx wrangler pages deploy public --project-name bloxd-player-directory --branch main --commit-dirty=true

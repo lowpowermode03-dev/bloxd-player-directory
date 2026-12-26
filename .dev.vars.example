@@ -1,0 +1,3 @@
+# Copy to .dev.vars for local development only. Never commit real secrets.
+# GITHUB_TOKEN=ghp_xxx          (fine-grained token with Contents: read/write on the repo)
+# ALERT_WEBHOOK_URL=https://... (optional, receives only meaningful events)

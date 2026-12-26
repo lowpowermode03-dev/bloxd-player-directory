@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Scanner · Bloxd Player Directory</title>
+  <meta name="description" content="Live status of the numeric player ID scanner, retry queue and recent scan history.">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f6f7f9">
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+  <link rel="stylesheet" href="/css/pages.css">
+</head>
+<body data-page="scanner">
+  <a class="sr-only" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <main id="main" class="container">
+
+    <header class="page-head">
+      <h1>Scanner</h1>
+      <p>Numeric IDs are checked in order. Each ID is either a verified profile, a confirmed missing ID, or queued for retry when the result cannot be trusted.</p>
+    </header>
+    <section class="panel section" aria-labelledby="scan-now-h">
+      <div class="panel-head">
+        <h2 id="scan-now-h">Run a scan</h2>
+        <span id="live-status" class="live">Connecting…</span>
+      </div>
+      <p class="small">Queues 500 new IDs and checks the next 40 now. The rest run through scheduled scans every 30 minutes.</p>
+      <div class="form-row">
+        <button id="scan-button" class="btn" type="button">Scan 500 new IDs</button>
+        <span id="updated-at" class="small muted"></span>
+      </div>
+      <div id="scan-output" aria-live="polite"></div>
+    </section>
+    <section class="section" aria-labelledby="metrics-h">
+      <h2 id="metrics-h">Current state</h2>
+      <dl id="scanner-metrics" class="stats scanner-metrics"></dl>
+    </section>
+    <section class="section" aria-labelledby="history-h">
+      <div class="section-head"><h2 id="history-h">Scan history</h2></div>
+      <div id="scan-history"><p class="loading">Loading history…</p></div>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
