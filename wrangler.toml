@@ -16,7 +16,7 @@ crons = ["*/30 * * * *"]
 # (secret D1_DATABASE_ID) before deploying. See README.md.
 [[d1_databases]]
 binding = "DB"
-database_name = "bloxd-player-directory"
+database_name = "bloxd-player-search-index"
 database_id = "REPLACE_WITH_D1_DATABASE_ID"
 migrations_dir = "migrations"
 
