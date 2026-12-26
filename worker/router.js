@@ -30,6 +30,7 @@ const ROUTES = [
   ['GET', /^\/api\/inspect$/, handleInspect],
   ['POST', /^\/api\/scan-500$/, handleScan],
   ['GET', /^\/api\/players$/, handlePlayers],
+  ['GET', /^\/api\/export$/, handleExport],
   ['GET', /^\/api\/players\/recent$/, handleRecent],
   ['GET', /^\/api\/scans$/, handleScans],
   ['GET', /^\/api\/player\/([^/]+)\/activity$/, handleActivity],
@@ -287,6 +288,25 @@ async function handlePlayers({ env, url }) {
   const total = await db.countPlayers(env);
   const results = await db.listPlayers(env, { sort, limit, offset: (page - 1) * limit });
   return json(env, { page, limit, sort, total, total_pages: Math.ceil(total / limit), results });
+}
+
+async function handleExport({ env }) {
+  // Bound the export to keep public downloads predictable and memory-safe.
+  const { results } = await env.DB.prepare(
+    'SELECT id, username, profile_url, discovered_at, last_verified_at FROM players ORDER BY id ASC LIMIT 10000',
+  ).all();
+  const quote = (value) => '"' + (value == null ? '' : String(value)).replace(/"/g, '""') + '"';
+  const columns = ['id', 'username', 'profile_url', 'discovered_at', 'last_verified_at'];
+  const lines = [columns.join(','), ...results.map((row) => columns.map((key) => quote(row[key])).join(','))];
+  return new Response(lines.join('\r\n') + '\r\n', {
+    status: 200,
+    headers: {
+      'content-type': 'text/csv; charset=utf-8',
+      'content-disposition': 'attachment; filename="bloxd-player-directory.csv"',
+      'cache-control': 'no-store',
+      ...corsHeaders(env),
+    },
+  });
 }
 
 async function handleRecent({ env, url }) {
