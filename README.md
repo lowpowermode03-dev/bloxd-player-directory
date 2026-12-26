@@ -51,6 +51,17 @@ The manual **Scan 500 new IDs** button queues 500 IDs (capped by `MAX_PENDING`),
 checks the next 40 immediately, and enforces a cooldown (`MANUAL_COOLDOWN_SEC`).
 Requests are made concurrently (`CONCURRENCY`, default 40), with a bounded in-request retry for transient failures.
 
+### Social endpoint cross-check (optional)
+
+When `SOCIAL_API_BASE` is configured, each numeric-ID inspection sends
+`POST /social/get-player-profile` with `{"playerUrlId":"<id>"}` **in parallel**
+with the public profile-page request. The page request is not delayed by the
+social request. A well-formed social username is used as an independent
+cross-check; disagreement produces a retry, never an invalid classification.
+A failed or unavailable social request is ignored, so the normal page scanner
+continues to work. The endpoint origin is deliberately not guessed: set
+`SOCIAL_API_BASE` only after verifying the host that serves the route.
+
 ### GitHub index sync
 
 After a scheduled scan that discovers players (or changes a username), the Worker:
