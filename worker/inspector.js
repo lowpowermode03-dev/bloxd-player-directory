@@ -7,7 +7,7 @@
 // RETRY   : anything else (timeouts, 403/429/5xx, unclassifiable pages).
 //           A failure is never classified as INVALID.
 
-import { config, sleep, errMessage, nowIso, PUBLIC_PROFILE_BASE } from './utils.js';
+import { config, sleep, errMessage, nowIso, PUBLIC_PROFILE_BASE, runPool } from './utils.js';
 import { extractLastSeen } from './activity.js';
 
 const USER_AGENT = 'BloxdPlayerDirectory/1.0 (public profile index; contact: repository owner)';
@@ -33,38 +33,39 @@ export async function inspectPlayer(env, id) {
     }
     return outcome;
   })();
-  const socialPromise = cfg.socialApiBase ? fetchSocialHint(cfg, id) : Promise.resolve(null);
+  const socialPromise = cfg.socialShardsEnabled ? fetchSocialHint(cfg, id) : Promise.resolve(null);
   const [outcome, hint] = await Promise.all([pagePromise, socialPromise]);
   return classify(id, outcome, hint);
 }
 
-// POST {socialApiBase}/social/get-player-profile with {"playerUrlId": "<id>"}.
-// Returns { username } only when the response is a JSON object whose `username`
-// is a valid name and whose `urlId`/`id` (if present) equals this ID. Any error,
-// timeout, or unexpected shape returns null: it is never treated as a failure.
+// Search all configured social shards with bounded per-ID concurrency.
 export async function fetchSocialHint(cfg, id) {
-  try {
-    const res = await fetch(`${cfg.socialApiBase}/social/get-player-profile`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', accept: 'application/json', 'user-agent': USER_AGENT },
-      body: JSON.stringify({ playerUrlId: String(id) }),
-      redirect: 'manual',
-      signal: AbortSignal.timeout(cfg.requestTimeoutMs),
-    });
-    if (res.status !== 200) {
-      await res.body?.cancel();
-      return null;
-    }
-    const data = await res.json().catch(() => null);
-    if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
-    const claimedId = data.urlId ?? data.id;
-    if (claimedId !== undefined && String(claimedId) !== String(id)) return null;
-    if (typeof data.username !== 'string') return null;
-    const username = usernameFromSegment(data.username);
-    return username ? { username } : null;
-  } catch {
-    return null;
-  }
+  const results = await runPool(cfg.socialShardHosts, cfg.socialShardConcurrency, async (origin) => {
+    try {
+      const res = await fetch(`${origin}/social/get-player-profile`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', accept: 'application/json', 'user-agent': USER_AGENT },
+        body: JSON.stringify({ playerUrlId: String(id) }),
+        redirect: 'manual',
+        signal: AbortSignal.timeout(cfg.requestTimeoutMs),
+      });
+      if (res.status !== 200) {
+        const status = res.status;
+        await res.body?.cancel();
+        return { kind: status === 404 || status === 410 ? 'miss' : 'unavailable' };
+      }
+      const data = await res.json().catch(() => null);
+      if (!data || typeof data !== 'object' || Array.isArray(data)) return { kind: 'unavailable' };
+      const claimedId = data.urlId ?? data.id;
+      if (claimedId !== undefined && String(claimedId) !== String(id)) return { kind: 'unavailable' };
+      if (typeof data.username !== 'string') return { kind: 'miss' };
+      const username = usernameFromSegment(data.username);
+      return username ? { kind: 'match', username } : { kind: 'unavailable' };
+    } catch { return { kind: 'unavailable' }; }
+  });
+  const matches = [...new Set(results.filter((r) => r.kind === 'match').map((r) => r.username))];
+  if (matches.length > 1) return { conflict: true, usernames: matches };
+  return matches.length === 1 ? { username: matches[0] } : null;
 }
 
 async function fetchProfile(cfg, id) {
@@ -106,6 +107,9 @@ function parseRetryAfter(value) {
 
 function classify(id, outcome, hint = null) {
   const base = { id, checkedAt: nowIso() };
+  if (hint?.conflict) {
+    return { ...base, status: 'retry', httpStatus: outcome.status || 200, error: `social shards disagree on username: ${hint.usernames.join(', ')}` };
+  }
   if (outcome.kind === 'missing') {
     if (hint) {
       return { ...base, status: 'retry', httpStatus: outcome.status, error: 'social hint and profile page disagree (page reports missing)' };
