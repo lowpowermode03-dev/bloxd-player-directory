@@ -38,7 +38,7 @@ export function config(env) {
     // Production social profile shards; override with comma-separated origins for tests.
     socialShardsEnabled: String(env.SOCIAL_SHARDS_ENABLED ?? 'true').toLowerCase() !== 'false',
     socialShardHosts: String(env.SOCIAL_SHARD_HOSTS || Array.from({ length: 29 }, (_, i) => `https://social${i + 1}.bloxd.io`).join(','))
-      .split(',').map((host) => host.trim().replace(/\\/+$/, '')).filter(Boolean),
+      .split(',').map((host) => host.trim().replace(/\/+$/, '')).filter(Boolean),
     socialShardConcurrency: Math.max(1, Math.min(5, num(env.SOCIAL_SHARD_CONCURRENCY, 2))),
     githubApiBase: String(env.GITHUB_API_BASE || 'https://api.github.com').replace(/\/+$/, ''),
     githubRepo: env.GITHUB_REPO || 'lowpowermode03-dev/bloxd-player-directory',
