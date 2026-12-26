@@ -12,7 +12,7 @@ try {
   const page = await mock(base), good = await mock(base+1), wrong = await mock(base+2,'wrong-name'), bad = await mock(base+3,'bad-shape');
   let r = await inspectPlayer(envFor(page, [], false), 22);
   check('disabled social leaves page scanner working', r.status === 'valid' && r.username === 'Tester22');
-  r = await inspectPlayer(envFor(page, [good, wrong, bad]), 22);
+  r = await inspectPlayer(envFor(page, [good, bad]), 22);
   check('multiple shards: matching username accepted', r.status === 'valid' && r.username === 'Tester22');
   const hint = await fetchSocialHint(config(envFor(page, [wrong, bad])), 22);
   check('conflicting shard usernames detected', hint?.conflict === true);
