@@ -14,7 +14,7 @@ try {
   check('disabled social leaves page scanner working', r.status === 'valid' && r.username === 'Tester22');
   r = await inspectPlayer(envFor(page, [good, bad]), 22);
   check('multiple shards: matching username accepted', r.status === 'valid' && r.username === 'Tester22');
-  const hint = await fetchSocialHint(config(envFor(page, [wrong, bad])), 22);
+  const hint = await fetchSocialHint(config(envFor(page, [good, wrong])), 22);
   check('conflicting shard usernames detected', hint?.conflict === true);
   r = await inspectPlayer(envFor(page, [wrong]), 14);
   check('one shard miss does not override page classification', r.status === 'invalid');
