@@ -52,7 +52,9 @@ jobs:
       - name: Deploy Worker (API + cron */30 * * * *)
         run: npx wrangler deploy
       - name: Set Worker GitHub secret
-        if: ${{ secrets.WORKER_GITHUB_TOKEN != '' }}
-        run: printf '%s' "${{ secrets.WORKER_GITHUB_TOKEN }}" | npx wrangler secret put GITHUB_TOKEN
+        if: ${{ env.WORKER_GITHUB_TOKEN != '' }}
+        env:
+          WORKER_GITHUB_TOKEN: ${{ secrets.WORKER_GITHUB_TOKEN }}
+        run: printf '%s' "$WORKER_GITHUB_TOKEN" | npx wrangler secret put GITHUB_TOKEN
       - name: Deploy website to Cloudflare Pages
         run: npx wrangler pages deploy public --project-name bloxd-player-directory --branch main --commit-dirty=true
