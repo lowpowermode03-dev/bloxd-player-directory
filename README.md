@@ -51,16 +51,20 @@ The manual **Scan 500 new IDs** button queues 500 IDs (capped by `MAX_PENDING`),
 checks the next 40 immediately, and enforces a cooldown (`MANUAL_COOLDOWN_SEC`).
 Requests are made concurrently (`CONCURRENCY`, default 40), with a bounded in-request retry for transient failures.
 
-### Social endpoint cross-check (optional)
+### Social profile discovery across shards
 
-When `SOCIAL_API_BASE` is configured, each numeric-ID inspection sends
-`POST /social/get-player-profile` with `{"playerUrlId":"<id>"}` **in parallel**
-with the public profile-page request. The page request is not delayed by the
-social request. A well-formed social username is used as an independent
-cross-check; disagreement produces a retry, never an invalid classification.
-A failed or unavailable social request is ignored, so the normal page scanner
-continues to work. The endpoint origin is deliberately not guessed: set
-`SOCIAL_API_BASE` only after verifying the host that serves the route.
+The Worker queries all 29 production origins (`https://social1.bloxd.io`
+through `https://social29.bloxd.io`) for `POST /social/get-player-profile`
+in parallel with the public profile-page request. Social requests use a small
+per-ID concurrency pool (default 2). A 404 from one shard is only a miss, not
+proof that a player is invalid. A valid username is cross-checked against the
+profile page; conflicting shard results or page disagreement produce a retry.
+If every shard misses or is unavailable, the profile-page scanner remains
+authoritative.
+
+Optional vars: `SOCIAL_SHARDS_ENABLED` (default true),
+`SOCIAL_SHARD_CONCURRENCY` (default 2, maximum 5), and
+`SOCIAL_SHARD_HOSTS` (comma-separated origin override for tests).
 
 ### GitHub index sync
 
