@@ -257,6 +257,8 @@ async function main() {
 
     const players = await call('GET', '/api/players?sort=name&limit=3&page=1');
     check('browse players paginated and sorted', players.json?.results?.length === 3 && players.json?.total === 32);
+    const csvExport = await call('GET', '/api/export?format=csv');
+    check('CSV export includes the player columns and all indexed rows', csvExport.status === 200 && csvExport.headers.get('content-type')?.includes('text/csv') && csvExport.text.startsWith('id,username,profile_url,discovered_at,last_verified_at') && csvExport.text.trim().split('\n').length === 33, csvExport.text.slice(0, 180));
     const recent = await call('GET', '/api/players/recent?limit=4');
     check('recent players returns up to limit', recent.json?.results?.length === 4);
 
