@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>About · Bloxd Player Directory</title>
+  <meta name="description" content="How the Bloxd Player Directory discovers, verifies and publishes public player profiles.">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f6f7f9">
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+  <link rel="stylesheet" href="/css/pages.css">
+</head>
+<body data-page="about">
+  <a class="sr-only" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <main id="main" class="container">
+
+    <header class="page-head">
+      <h1>About</h1>
+      <p>An independent index of public Bloxd.io player profiles. It is not affiliated with Bloxd.io.</p>
+    </header>
+    <div class="about-grid section">
+      <section class="panel prose">
+        <h2>How discovery works</h2>
+        <ul>
+          <li>Numeric player IDs are checked in order from the scanner position, so no ID is checked twice by new-ID scans.</li>
+          <li>Each request fetches the public profile page at <code>bloxd.io/player/{id}</code>.</li>
+          <li>A player is only listed when the page contains a verifiable <code>/player/{id}/{username}</code> reference for that same ID.</li>
+          <li>Confirmed missing profiles are skipped. Timeouts, rate limits, server errors and unclear pages are queued for retry, never recorded as missing.</li>
+          <li>Scheduled scans run every 30 minutes on Cloudflare, so the index grows without anyone keeping a page open.</li>
+        </ul>
+      </section>
+      <section class="panel prose">
+        <h2>What is and is not available</h2>
+        <ul>
+          <li>Usernames are searchable only for players already in the index. There is no global username lookup. Use a numeric ID to check any profile live.</li>
+          <li>Profile details are shown only when Bloxd publishes them on the public page. Missing fields are labelled, not guessed.</li>
+          <li>Activity is limited to a "last seen" time when the public profile shows one. Bloxd does not publish a documented activity feed.</li>
+          <li>Private account data is never collected. Nothing requires signing in to Bloxd.</li>
+        </ul>
+      </section>
+      <section class="panel prose">
+        <h2>Data and sources</h2>
+        <ul>
+          <li>Public profile pages on bloxd.io, read at a modest rate with timeouts and bounded retries.</li>
+          <li>The index is published to <a href="https://github.com/lowpowermode03-dev/bloxd-player-directory/blob/main/username.json" rel="noopener">username.json</a> in the project repository after changes.</li>
+          <li>Search queries are logged without IP addresses to measure which lookups are useful.</li>
+        </ul>
+      </section>
+      <section class="panel prose">
+        <h2>Report an issue</h2>
+        <p>If a profile shown here should be removed, or a name is wrong, open an issue in the <a href="https://github.com/lowpowermode03-dev/bloxd-player-directory/issues" rel="noopener">GitHub repository</a>.</p>
+        <h2>API</h2>
+        <p>The read-only API is documented in the repository README.</p>
+      </section>
+    </div>
+  </main>
+  <div id="site-footer"></div>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Statistics · Bloxd Player Directory</title>
+  <meta name="description" content="Actual database statistics for the Bloxd player directory.">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f6f7f9">
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+  <link rel="stylesheet" href="/css/pages.css">
+</head>
+<body data-page="stats">
+  <a class="sr-only" href="#main">Skip to content</a>
+  <div id="site-header"></div>
+  <main id="main" class="container">
+
+    <header class="page-head">
+      <h1>Statistics</h1>
+      <p>Every number on this page is read from the live database. Nothing is estimated.</p>
+    </header>
+    <section class="section" aria-labelledby="overview-h">
+      <h2 id="overview-h">Overview</h2>
+      <dl id="stats-overview" class="stats"><p class="loading">Loading statistics…</p></dl>
+    </section>
+    <div class="grid-2 section">
+      <section class="panel" aria-labelledby="github-h">
+        <div class="panel-head"><h2 id="github-h">GitHub index sync</h2></div>
+        <div id="stats-github"></div>
+      </section>
+      <section class="panel" aria-labelledby="config-h">
+        <div class="panel-head"><h2 id="config-h">Scanner configuration</h2></div>
+        <div id="stats-config"></div>
+      </section>
+    </div>
+    <section class="section" aria-labelledby="daily-h">
+      <div class="section-head"><h2 id="daily-h">Last 14 days (UTC)</h2></div>
+      <div id="stats-daily"><p class="loading">Loading daily totals…</p></div>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

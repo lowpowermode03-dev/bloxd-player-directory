@@ -1,0 +1,43 @@
+# Cloudflare Worker: REST API + scheduled scanner.
+# The website is deployed separately to Cloudflare Pages from ./public.
+name = "bloxd-player-directory"
+main = "worker/index.js"
+compatibility_date = "2025-09-15"
+workers_dev = true
+
+[observability]
+enabled = true
+
+# Scheduled background scanning every 30 minutes.
+[triggers]
+crons = ["*/30 * * * *"]
+
+# D1 binding named DB. The deploy workflow substitutes the real database id
+# (secret D1_DATABASE_ID) before deploying. See README.md.
+[[d1_databases]]
+binding = "DB"
+database_name = "bloxd-player-directory"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+[vars]
+START_ID = "1"
+MAX_ID = "10000000"
+IMMEDIATE_BATCH = "40"
+IMMEDIATE_QUEUE = "500"
+CONCURRENCY = "40"
+CRON_NEW_BATCH = "40"
+CRON_RETRY_BATCH = "10"
+MAX_PENDING = "5000"
+REQUEST_TIMEOUT_MS = "8000"
+IN_REQUEST_ATTEMPTS = "2"
+RETRY_BASE_MS = "300000"
+RETRY_MAX_MS = "21600000"
+MANUAL_COOLDOWN_SEC = "20"
+LOCK_TTL_SEC = "180"
+INSPECT_PER_MINUTE = "30"
+ALLOWED_ORIGIN = "*"
+BLOXD_BASE_URL = "https://bloxd.io"
+GITHUB_REPO = "lowpowermode03-dev/bloxd-player-directory"
+GITHUB_BRANCH = "main"
+GITHUB_INDEX_PATH = "username.json"

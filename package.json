@@ -1,0 +1,23 @@
+{
+  "name": "bloxd-player-directory",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bloxd.io player discovery, search and directory (Cloudflare Worker + D1 + Pages).",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "migrate:local": "wrangler d1 migrations apply DB --local",
+    "migrate:remote": "wrangler d1 migrations apply DB --remote",
+    "deploy:worker": "wrangler deploy",
+    "deploy:pages": "wrangler pages deploy public --project-name bloxd-player-directory",
+    "test": "node test/e2e.mjs",
+    "mock:upstream": "node scripts/mock-upstream.mjs",
+    "mock:github": "node scripts/mock-github.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
