@@ -14,9 +14,28 @@ export function usernameFor(id) {
   return `Tester${id}`;
 }
 
-export function startMockUpstream(port = 9100) {
+export function startMockUpstream(port = 9100, opts = {}) {
   const hits = new Map();
+  const social = opts.social || 'agree'; // agree | wrong-name | bad-shape
   const server = http.createServer((req, res) => {
+    if (req.method === 'POST' && req.url === '/social/get-player-profile') {
+      let raw = '';
+      req.on('data', (c) => (raw += c));
+      return req.on('end', () => {
+        let body = {};
+        try { body = JSON.parse(raw); } catch { /* ignore */ }
+        const id = Number(body.playerUrlId);
+        const exists = Number.isInteger(id) && id > 0 && id <= 1500 && id % 7 !== 0 && id % 13 !== 0 && id % 97 !== 0;
+        if (!exists) {
+          res.writeHead(404, { 'content-type': 'application/json' });
+          return res.end(JSON.stringify({ error: 'not found' }));
+        }
+        res.writeHead(200, { 'content-type': 'application/json' });
+        if (social === 'bad-shape') return res.end('["unexpected"]');
+        const username = social === 'wrong-name' ? `Other${id}` : usernameFor(id);
+        res.end(JSON.stringify({ urlId: String(id), username }));
+      });
+    }
     const match = req.url.match(/^\/player\/(\d+)(?:\/[^/?]*)?(?:\?.*)?$/);
     if (!match) {
       res.writeHead(404, { 'content-type': 'text/html' });

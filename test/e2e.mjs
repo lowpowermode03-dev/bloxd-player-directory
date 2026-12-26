@@ -50,6 +50,7 @@ async function call(method, path, body) {
 function wranglerArgs(extraVars) {
   const vars = {
     BLOXD_BASE_URL: `http://127.0.0.1:${UPSTREAM_PORT}`,
+    SOCIAL_API_BASE: `http://127.0.0.1:${UPSTREAM_PORT}`,
     GITHUB_API_BASE: `http://127.0.0.1:${GITHUB_PORT}`,
     GITHUB_TOKEN: TOKEN,
     RETRY_BASE_MS: '0',
